@@ -90,7 +90,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "188f72f4d397bce9bfb86e61f2998d57"
   }, {
     "url": "index.html",
-    "revision": "81de0f17061c2b97fd3e2d4b3ec64c9f"
+    "revision": "9e86cd233af669008b844b80d44b17f1"
   }, {
     "url": "icon.svg",
     "revision": "63b593898877f683872962b7f945b2a0"
@@ -101,10 +101,13 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "src/assets/animations/warriorAtlas.json",
     "revision": "f21521f7669f9a2933edc941518db453"
   }, {
-    "url": "assets/index-C571uNYX.js",
+    "url": "assets/index-CeczucnV.css",
     "revision": null
   }, {
-    "url": "assets/index-BiGyHFt-.css",
+    "url": "assets/index-BN_Dn-Qt.js",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/image_0ea7ab4d.png",
     "revision": null
   }, {
     "url": "assets/aistudio/WhatsApp_Image_2026-12-03_at_1.11.29_PM_2dd60a06.jpeg",
@@ -138,7 +141,9 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "de6f13a5702374d4f37c58e983eb4639"
   }], {});
   workbox.cleanupOutdatedCaches();
-  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html")));
+  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
+    denylist: [/^\/downloads\//, /\.apk$/i]
+  }));
   workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
     "cacheName": "google-fonts-cache",
     plugins: [new workbox.ExpirationPlugin({

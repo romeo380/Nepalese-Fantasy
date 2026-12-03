@@ -1,4 +1,4 @@
-import { Play, RotateCcw, Save, FolderOpen, Monitor } from 'lucide-react';
+import { Download, FolderOpen, Monitor, Play, RotateCcw, Save } from 'lucide-react';
 import { EndRunSummary, GraphicsQuality } from '../types/game';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -77,6 +77,15 @@ export function TitleScreen({ hasSavedGame, onStart, onLoadSave }: TitleScreenPr
                 Continue Saved Run
               </button>
             )}
+
+            <a
+              href="/downloads/NepaleseFantasy.apk"
+              download="NepaleseFantasy.apk"
+              className="px-5 py-3.5 rounded-md rpg-panel text-[#93c5fd] hover:bg-white/10 font-semibold text-sm flex items-center gap-2 transition-colors"
+            >
+              <Download className="w-4 h-4 text-[#60a5fa]" />
+              Download APK
+            </a>
 
             <PWAInstallButton />
           </div>
@@ -196,6 +205,15 @@ export function PauseModal({
               ))}
             </div>
           </div>
+
+          <a
+            href="/downloads/NepaleseFantasy.apk"
+            download="NepaleseFantasy.apk"
+            className="w-full py-2 px-3 rounded rpg-panel-subtle hover:bg-white/10 text-[#93c5fd] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-[#60a5fa]" />
+            Download Android APK
+          </a>
 
           <PWAInstallButton compact />
 

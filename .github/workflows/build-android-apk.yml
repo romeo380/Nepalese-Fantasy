@@ -3,30 +3,75 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
       - name: Install dependencies and build web bundle
         run: |
-          npm ci
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps --no-audit --no-fund
+          else
+            npm install --legacy-peer-deps --no-audit --no-fund
+          fi
+          rm -f public/downloads/NepaleseFantasy.apk dist/downloads/NepaleseFantasy.apk
           npm run build
           npx cap sync android
-      - name: Build Debug APK
+
+      - name: Build Debug and Signed Release APKs
         working-directory: android
-        run: ./gradlew assembleDebug
-      - name: Upload APK Artifact
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease --no-daemon
+          BUILD_TOOLS_DIR="${ANDROID_HOME}/build-tools/35.0.0"
+          if [ ! -d "$BUILD_TOOLS_DIR" ]; then
+            BUILD_TOOLS_DIR="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          fi
+          KEYSTORE_PATH="${RUNNER_TEMP:-/tmp}/ci-release.jks"
+          rm -f "$KEYSTORE_PATH"
+          keytool -genkey -v \
+            -keystore "$KEYSTORE_PATH" \
+            -alias nepalesefantasy \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass ci-build-pass -keypass ci-build-pass \
+            -dname "CN=Nepalese Fantasy, OU=Mobile, O=Nepalese Fantasy, C=NP"
+          "$BUILD_TOOLS_DIR/zipalign" -f 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app/build/outputs/apk/release/app-release-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-pass pass:ci-build-pass \
+            --key-pass pass:ci-build-pass \
+            --out app/build/outputs/apk/release/NepaleseFantasy.apk \
+            app/build/outputs/apk/release/app-release-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" verify app/build/outputs/apk/release/NepaleseFantasy.apk
+          rm -f "$KEYSTORE_PATH" app/build/outputs/apk/release/app-release-aligned.apk
+
+      - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: nepalese-fantasy-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nepalese-fantasy-release-apk
+          path: android/app/build/outputs/apk/release/NepaleseFantasy.apk
