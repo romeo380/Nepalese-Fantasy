@@ -7,6 +7,7 @@ import { QuestManager } from './world/QuestManager';
 import { ResourceManager } from './world/ResourceManager';
 import { AnimationController } from './characters/AnimationController';
 import { AnimState, Direction } from './types/game';
+import { isValidApkBytes } from './ui/downloadApk';
 
 test('DamageSystem scales attacks, crits, armor mitigation, and level ups', () => {
   const base = calculateDamage({
@@ -133,4 +134,19 @@ test('AnimationController handles all 10 states, hit frame trigger, and directio
   anim.play(AnimState.JUMP);
   anim.play(AnimState.JUMP_ATTACK);
   assert.equal(anim.state, AnimState.JUMP_ATTACK);
+});
+
+test('isValidApkBytes validates APK ZIP header and minimum size', () => {
+  const htmlBytes = new TextEncoder().encode('<!doctype html><html></html>');
+  assert.equal(isValidApkBytes(htmlBytes), false);
+
+  const tinyZip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
+  assert.equal(isValidApkBytes(tinyZip), false);
+
+  const validApk = new Uint8Array(1024 * 1024 + 8);
+  validApk[0] = 0x50;
+  validApk[1] = 0x4b;
+  validApk[2] = 0x03;
+  validApk[3] = 0x04;
+  assert.equal(isValidApkBytes(validApk), true);
 });

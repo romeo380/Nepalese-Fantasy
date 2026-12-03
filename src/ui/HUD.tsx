@@ -86,24 +86,33 @@ export function HUD({
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 768,
   );
+  const [isShortLandscape, setIsShortLandscape] = useState(
+    () => typeof window !== 'undefined' && window.innerHeight < 520,
+  );
   const [hasTouch, setHasTouch] = useState<boolean>(detectTouch);
   const [touchOverride, setTouchOverride] = useState<boolean | null>(null);
   const [questsCollapsed, setQuestsCollapsed] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth < 900,
+    () =>
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 1024 || window.innerHeight < 540),
   );
   const [chatCollapsed, setChatCollapsed] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth < 900,
+    () =>
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 1024 || window.innerHeight < 540),
   );
   const [trailHpPct, setTrailHpPct] = useState(100);
   const [saveToast, setSaveToast] = useState(false);
 
+  const isCompact = isMobile || isShortLandscape;
   const showTouchControls = touchOverride !== null ? touchOverride : isMobile || hasTouch;
 
   useEffect(() => {
     const onResize = () => {
       setIsMobile(window.innerWidth < 768);
+      setIsShortLandscape(window.innerHeight < 520);
       setHasTouch(detectTouch());
-      if (window.innerWidth < 900) {
+      if (window.innerWidth < 900 || window.innerHeight < 520) {
         setQuestsCollapsed(true);
         setChatCollapsed(true);
       }
@@ -184,11 +193,27 @@ export function HUD({
       ))}
 
       {/* TOP BAR CLUSTER */}
-      <div className="flex items-start justify-between gap-1.5 sm:gap-2 p-2 sm:p-3.5">
+      <div
+        className={`flex items-start justify-between gap-1.5 sm:gap-2 ${
+          isCompact ? 'p-1.5 sm:p-2' : 'p-2 sm:p-3.5'
+        }`}
+      >
         {/* Top-Left: Character Profile + Vitals + Carried Resources */}
-        <div className="flex flex-col gap-1.5 sm:gap-2 pointer-events-auto max-w-[56vw] sm:max-w-none">
-          <div className="rpg-panel rounded-md p-1.5 sm:p-2.5 flex items-center gap-2 sm:gap-3">
-            <div className="relative w-10 h-10 sm:w-14 sm:h-14 rounded border-2 border-[#d4a24c] overflow-hidden shrink-0 bg-[#1a1d28]">
+        <div
+          className={`flex flex-col pointer-events-auto ${
+            isCompact ? 'gap-1 max-w-[48vw] sm:max-w-none' : 'gap-1.5 sm:gap-2 max-w-[56vw] sm:max-w-none'
+          }`}
+        >
+          <div
+            className={`rpg-panel rounded-md flex items-center ${
+              isCompact ? 'p-1.5 gap-2' : 'p-1.5 sm:p-2.5 gap-2 sm:gap-3'
+            }`}
+          >
+            <div
+              className={`relative rounded border-2 border-[#d4a24c] overflow-hidden shrink-0 bg-[#1a1d28] ${
+                isCompact ? 'w-10 h-10' : 'w-10 h-10 sm:w-14 sm:h-14'
+              }`}
+            >
               <img
                 src="/assets/aistudio/WhatsApp_Image_2026-12-03_at_1.11.29_PM_2dd60a06.jpeg"
                 alt="Nepalese Warrior Portrait"
@@ -200,10 +225,14 @@ export function HUD({
               </span>
             </div>
 
-            <div className="min-w-[126px] sm:min-w-[200px] space-y-1 flex-1">
+            <div
+              className={`space-y-1 flex-1 ${
+                isCompact ? 'min-w-[132px]' : 'min-w-[126px] sm:min-w-[200px]'
+              }`}
+            >
               <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
                 <span className="font-display font-semibold text-[#f3d188] truncate">
-                  {isMobile ? 'Warrior' : 'Lion Warrior'}
+                  {isCompact ? 'Warrior' : 'Lion Warrior'}
                 </span>
                 <span className="font-mono-num text-[10px] sm:text-[11px] text-[#cbbba0] whitespace-nowrap">
                   ATK {hud.attackPower}
@@ -253,18 +282,22 @@ export function HUD({
           </div>
 
           {/* Resource Strip */}
-          <div className="rpg-panel-subtle rounded-md px-2 sm:px-2.5 py-1 flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 text-[10px] sm:text-xs font-mono-num">
+          <div
+            className={`rpg-panel-subtle rounded-md flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 font-mono-num ${
+              isCompact ? 'px-2 py-0.5 text-[10px]' : 'px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs'
+            }`}
+          >
             <span className="text-[#c89d6c]">
-              {isMobile ? 'W' : 'Wood'} <strong className="text-[#f3ead8]">{hud.carried.wood + hud.stored.wood}</strong>
+              {isCompact ? 'W' : 'Wood'} <strong className="text-[#f3ead8]">{hud.carried.wood + hud.stored.wood}</strong>
             </span>
             <span className="text-[#9ca3af]">
-              {isMobile ? 'S' : 'Stone'} <strong className="text-[#f3ead8]">{hud.carried.stone + hud.stored.stone}</strong>
+              {isCompact ? 'S' : 'Stone'} <strong className="text-[#f3ead8]">{hud.carried.stone + hud.stored.stone}</strong>
             </span>
             <span className="text-[#fbbf24]">
-              {isMobile ? 'G' : 'Gold'} <strong className="text-[#f3ead8]">{hud.carried.gold + hud.stored.gold}</strong>
+              {isCompact ? 'G' : 'Gold'} <strong className="text-[#f3ead8]">{hud.carried.gold + hud.stored.gold}</strong>
             </span>
             <span className="text-[#38bdf8]">
-              {isMobile ? 'C' : 'Crystals'} <strong className="text-[#f3ead8]">{hud.carried.crystals + hud.stored.crystals}</strong>
+              {isCompact ? 'C' : 'Crystals'} <strong className="text-[#f3ead8]">{hud.carried.crystals + hud.stored.crystals}</strong>
             </span>
           </div>
 
@@ -275,7 +308,7 @@ export function HUD({
             onToggleCollapse={() => {
               setChatCollapsed((prev) => {
                 const next = !prev;
-                if (!next && isMobile) setQuestsCollapsed(true);
+                if (!next && isCompact) setQuestsCollapsed(true);
                 return next;
               });
             }}
@@ -340,7 +373,11 @@ export function HUD({
         </div>
 
         {/* Top-Right: Utility Buttons + Minimap + Quest Panel */}
-        <div className="flex flex-col items-end gap-1.5 sm:gap-2 pointer-events-auto max-w-[40vw] sm:max-w-none">
+        <div
+          className={`flex flex-col items-end pointer-events-auto ${
+            isCompact ? 'gap-1 max-w-[42vw] sm:max-w-none' : 'gap-1.5 sm:gap-2 max-w-[40vw] sm:max-w-none'
+          }`}
+        >
           <div className="flex items-center gap-1 sm:gap-1.5">
             {saveToast && (
               <span className="px-2 py-1 rounded bg-[#2fb37c] text-[#0c1410] text-[10px] font-semibold">
@@ -411,7 +448,7 @@ export function HUD({
             </button>
           </div>
 
-          <Minimap hud={hud} size={isMobile ? 84 : 118} />
+          <Minimap hud={hud} size={isShortLandscape ? 72 : isMobile ? 84 : 118} />
 
           {/* Mobile compact zone selector */}
           {isMobile && (
@@ -432,7 +469,15 @@ export function HUD({
           )}
 
           {/* Collapsible Quest Panel */}
-          <div className={`rpg-panel rounded-md overflow-hidden ${questsCollapsed ? 'w-32 sm:w-64' : 'w-48 sm:w-64'}`}>
+          <div
+            className={`rpg-panel rounded-md overflow-hidden ${
+              questsCollapsed
+                ? isShortLandscape
+                  ? 'w-32'
+                  : 'w-32 sm:w-64'
+                : 'w-48 sm:w-64'
+            }`}
+          >
             <button
               type="button"
               tabIndex={-1}
@@ -440,7 +485,7 @@ export function HUD({
                 e.currentTarget.blur();
                 setQuestsCollapsed((prev) => {
                   const next = !prev;
-                  if (!next && isMobile) setChatCollapsed(true);
+                  if (!next && isCompact) setChatCollapsed(true);
                   return next;
                 });
               }}
@@ -489,9 +534,13 @@ export function HUD({
 
       {/* Mobile Boss Health Bar when active */}
       {isMobile && hud.bossStatus && (
-        <div className="fixed top-[246px] left-1/2 -translate-x-1/2 z-20 rpg-panel rounded-md px-3 py-1.5 w-60 pointer-events-none">
+        <div
+          className={`fixed left-1/2 -translate-x-1/2 z-20 rpg-panel rounded-md px-3 py-1.5 pointer-events-none ${
+            isShortLandscape ? 'top-2 w-48' : 'top-[220px] w-60'
+          }`}
+        >
           <div className="flex items-center justify-between text-[11px] mb-1">
-            <span className="font-display font-bold text-[#fca5a5]">{hud.bossStatus.name}</span>
+            <span className="font-display font-bold text-[#fca5a5] truncate">{hud.bossStatus.name}</span>
             <span className="font-mono-num text-[#fbbf24]">
               {hud.bossStatus.hp}/{hud.bossStatus.maxHp}
             </span>

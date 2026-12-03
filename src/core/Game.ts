@@ -183,8 +183,39 @@ export class Game {
     }
   }
 
+  private requestMobileLandscape(): void {
+    if (typeof window === 'undefined') return;
+    const isTouchDevice =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0;
+    if (!isTouchDevice) return;
+
+    const orientation = screen?.orientation as
+      | (ScreenOrientation & { lock?: (mode: string) => Promise<void> })
+      | undefined;
+
+    const tryLock = () => {
+      try {
+        orientation?.lock?.('landscape')?.catch(() => {});
+      } catch {
+        // Ignore on browsers that disallow orientation.lock outside standalone/fullscreen
+      }
+    };
+
+    const docEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void>;
+    };
+    if (!document.fullscreenElement && docEl.requestFullscreen) {
+      docEl.requestFullscreen({ navigationUI: 'hide' }).then(tryLock).catch(tryLock);
+    } else {
+      tryLock();
+    }
+  }
+
   startGame(): void {
     this.sound.unlock();
+    this.requestMobileLandscape();
     this.keys.clear();
     if (this.player?.isDead) {
       this.restartRun();
@@ -196,6 +227,7 @@ export class Game {
 
   restartRun(): void {
     this.sound.unlock();
+    this.requestMobileLandscape();
     this.level = 1;
     this.xp = 0;
     this.kills = 0;

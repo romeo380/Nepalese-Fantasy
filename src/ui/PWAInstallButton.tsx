@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Download, Smartphone, X } from 'lucide-react';
+import { downloadAndroidApk } from './downloadApk';
 import { usePWAInstall } from './usePWAInstall';
 
 interface PWAInstallButtonProps {
@@ -9,6 +10,21 @@ interface PWAInstallButtonProps {
 export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
+  const [apkDownloading, setApkDownloading] = useState(false);
+  const [apkProgress, setApkProgress] = useState<number | null>(null);
+  const [apkError, setApkError] = useState<string | null>(null);
+
+  const handleDownloadApk = async () => {
+    if (apkDownloading) return;
+    setApkError(null);
+    setApkDownloading(true);
+    await downloadAndroidApk({
+      onProgress: (pct) => setApkProgress(pct),
+      onError: (msg) => setApkError(msg),
+    });
+    setApkDownloading(false);
+    setApkProgress(null);
+  };
 
   if (isInstalled) {
     return null;
@@ -81,14 +97,24 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
                 <div className="rpg-panel-subtle rounded p-3 space-y-2">
                   <p className="font-semibold text-[#60a5fa]">Download Compiled Android .APK</p>
                   <p>Download and open the APK on your Android device (allow &ldquo;Install unknown apps&rdquo; if prompted):</p>
-                  <a
-                    href="/downloads/NepaleseFantasy.apk"
-                    download="NepaleseFantasy.apk"
-                    className="w-full py-2 px-3 rounded bg-[#1d4ed8] hover:bg-[#2563eb] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                  <button
+                    type="button"
+                    disabled={apkDownloading}
+                    onClick={handleDownloadApk}
+                    className="w-full py-2 px-3 rounded bg-[#1d4ed8] hover:bg-[#2563eb] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-70"
                   >
                     <Download className="w-4 h-4" />
-                    Download NepaleseFantasy.apk
-                  </a>
+                    {apkDownloading
+                      ? apkProgress !== null
+                        ? `Downloading ${apkProgress}%`
+                        : 'Downloading APK...'
+                      : 'Download NepaleseFantasy.apk'}
+                  </button>
+                  {apkError && (
+                    <p role="alert" className="text-[11px] text-[#fca5a5] leading-snug">
+                      {apkError}
+                    </p>
+                  )}
                 </div>
 
                 <div className="rpg-panel-subtle rounded p-3 space-y-1">

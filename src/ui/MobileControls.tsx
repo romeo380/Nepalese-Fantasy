@@ -65,9 +65,9 @@ export function MobileControls({
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 pointer-events-none flex items-end justify-between px-3 pb-3.5 sm:px-5 sm:pb-5">
+    <div className="fixed inset-x-0 bottom-0 z-20 pointer-events-none flex items-end justify-between px-3 pb-3.5 sm:px-5 sm:pb-5 [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:pb-2">
       {/* Bottom-Left Walking Touch Pad (Multi-Touch Safe) */}
-      <div className="pointer-events-auto flex flex-col items-center gap-1">
+      <div className="pointer-events-auto flex flex-col items-center gap-1 [@media(max-height:500px)]:gap-0.5">
         <div
           ref={padRef}
           role="slider"
@@ -96,7 +96,7 @@ export function MobileControls({
             if (e.pointerId !== activePointerIdRef.current) return;
             resetStick();
           }}
-          className={`relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border-2 flex items-center justify-center touch-none transition-colors ${
+          className={`relative w-32 h-32 sm:w-36 sm:h-36 [@media(max-height:500px)]:w-28 [@media(max-height:500px)]:h-28 rounded-full border-2 flex items-center justify-center touch-none transition-colors ${
             stickActive
               ? 'border-[#fbbf24] bg-[#161a26]/85 shadow-[0_0_20px_rgba(251,191,36,0.22)]'
               : 'border-[#d4a24c]/55 bg-[#12151e]/75'
@@ -120,20 +120,20 @@ export function MobileControls({
           {/* Analog Thumb Knob */}
           <div
             style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
-            className={`w-12 h-12 rounded-full border-2 shadow-lg pointer-events-none transition-transform duration-75 ${
+            className={`w-12 h-12 [@media(max-height:500px)]:w-10 [@media(max-height:500px)]:h-10 rounded-full border-2 shadow-lg pointer-events-none transition-transform duration-75 ${
               sprinting
                 ? 'bg-[#f59e0b] border-[#fff7dc]'
                 : 'bg-[#d4a24c] border-[#fff3d1]'
             }`}
           />
         </div>
-        <span className="text-[10px] font-mono-num tracking-wider uppercase text-[#e8d9be]/85 rpg-text-shadow">
+        <span className="text-[10px] [@media(max-height:500px)]:text-[9px] font-mono-num tracking-wider uppercase text-[#e8d9be]/85 rpg-text-shadow">
           {sprinting ? 'Run Touch' : 'Walk Touch'}
         </span>
       </div>
 
       {/* Bottom-Right Touch Combat Cluster */}
-      <div className="pointer-events-auto flex flex-col items-end gap-2 touch-none">
+      <div className="pointer-events-auto flex flex-col items-end gap-2 [@media(max-height:500px)]:gap-1.5 touch-none">
         {nearInteractable && (
           <button
             type="button"
@@ -143,7 +143,7 @@ export function MobileControls({
             onClick={(e) => {
               if (e.detail === 0) onInteract();
             }}
-            className="px-3.5 py-2 rounded-md bg-[#2fb37c] active:bg-[#38c98d] text-[#0c1410] font-semibold text-xs flex items-center gap-1.5 shadow-lg touch-none"
+            className="px-3.5 py-2 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1.5 rounded-md bg-[#2fb37c] active:bg-[#38c98d] text-[#0c1410] font-semibold text-xs flex items-center gap-1.5 shadow-lg touch-none"
           >
             <Hand className="w-4 h-4" />
             Use
@@ -151,7 +151,7 @@ export function MobileControls({
         )}
 
         {/* Top Utility & Special Row: Sprint, Jump, Special Attack */}
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-2 [@media(max-height:500px)]:gap-1.5">
           <button
             type="button"
             tabIndex={-1}
@@ -171,13 +171,13 @@ export function MobileControls({
                 onSprintChange(next);
               }
             }}
-            className={`w-12 h-12 rounded-full border flex flex-col items-center justify-center touch-none transition-transform active:scale-95 ${
+            className={`w-12 h-12 [@media(max-height:500px)]:w-10 [@media(max-height:500px)]:h-10 rounded-full border flex flex-col items-center justify-center touch-none transition-transform active:scale-95 ${
               sprinting
                 ? 'bg-[#e5a93c] text-[#11131a] border-[#fff3d1] font-bold'
                 : 'bg-[#151822]/90 text-[#e8c67c] border-[#d4a24c]/50'
             }`}
           >
-            <Zap className="w-4 h-4" />
+            <Zap className="w-4 h-4 [@media(max-height:500px)]:w-3.5 [@media(max-height:500px)]:h-3.5" />
             <span className="text-[9px] leading-none mt-0.5 font-semibold">Run</span>
           </button>
 
@@ -189,7 +189,7 @@ export function MobileControls({
             onClick={(e) => {
               if (e.detail === 0) onJump();
             }}
-            className="relative w-13 h-13 rounded-full bg-[#1a2030]/95 border border-[#d4a24c]/60 text-[#f3d188] flex flex-col items-center justify-center shadow-md touch-none active:scale-95"
+            className="relative w-13 h-13 [@media(max-height:500px)]:w-11 [@media(max-height:500px)]:h-11 rounded-full bg-[#1a2030]/95 border border-[#d4a24c]/60 text-[#f3d188] flex flex-col items-center justify-center shadow-md touch-none active:scale-95"
           >
             <ArrowUp className="w-4 h-4" />
             <span className="text-[9px] leading-none mt-0.5 font-semibold">Jump</span>
@@ -208,9 +208,9 @@ export function MobileControls({
             onClick={(e) => {
               if (e.detail === 0) onAttack('special');
             }}
-            className="relative w-14 h-14 rounded-full bg-[#1d3b6d] border-2 border-[#60a5fa] text-white flex flex-col items-center justify-center shadow-md touch-none active:scale-95"
+            className="relative w-14 h-14 [@media(max-height:500px)]:w-12 [@media(max-height:500px)]:h-12 rounded-full bg-[#1d3b6d] border-2 border-[#60a5fa] text-white flex flex-col items-center justify-center shadow-md touch-none active:scale-95"
           >
-            <Flame className="w-5 h-5" />
+            <Flame className="w-5 h-5 [@media(max-height:500px)]:w-4 [@media(max-height:500px)]:h-4" />
             <span className="text-[9px] leading-none mt-0.5 font-semibold">Special</span>
             {cooldowns.special > 0 && (
               <span className="absolute inset-0 rounded-full bg-black/75 flex items-center justify-center text-xs font-mono-num">
@@ -221,7 +221,7 @@ export function MobileControls({
         </div>
 
         {/* Bottom Primary Combat Row: Heavy Attack & Normal Attack */}
-        <div className="flex items-end gap-2.5">
+        <div className="flex items-end gap-2.5 [@media(max-height:500px)]:gap-2">
           <button
             type="button"
             tabIndex={-1}
@@ -230,9 +230,9 @@ export function MobileControls({
             onClick={(e) => {
               if (e.detail === 0) onAttack('heavy');
             }}
-            className="relative w-14 h-14 rounded-full bg-[#7c2d12] border-2 border-[#f59e0b] text-[#fde68a] flex flex-col items-center justify-center shadow-md touch-none active:scale-95"
+            className="relative w-14 h-14 [@media(max-height:500px)]:w-12 [@media(max-height:500px)]:h-12 rounded-full bg-[#7c2d12] border-2 border-[#f59e0b] text-[#fde68a] flex flex-col items-center justify-center shadow-md touch-none active:scale-95"
           >
-            <ShieldAlert className="w-5 h-5" />
+            <ShieldAlert className="w-5 h-5 [@media(max-height:500px)]:w-4 [@media(max-height:500px)]:h-4" />
             <span className="text-[9px] leading-none mt-0.5 font-semibold">Heavy</span>
             {cooldowns.heavy > 0 && (
               <span className="absolute inset-0 rounded-full bg-black/75 flex items-center justify-center text-xs font-mono-num text-white">
@@ -249,9 +249,9 @@ export function MobileControls({
             onClick={(e) => {
               if (e.detail === 0) onAttack('normal');
             }}
-            className="w-16 h-16 rounded-full bg-[#b92222] border-2 border-[#f3c669] text-white flex flex-col items-center justify-center shadow-xl touch-none active:scale-95"
+            className="w-16 h-16 [@media(max-height:500px)]:w-14 [@media(max-height:500px)]:h-14 rounded-full bg-[#b92222] border-2 border-[#f3c669] text-white flex flex-col items-center justify-center shadow-xl touch-none active:scale-95"
           >
-            <Sword className="w-6 h-6" />
+            <Sword className="w-6 h-6 [@media(max-height:500px)]:w-5 [@media(max-height:500px)]:h-5" />
             <span className="text-[10px] leading-none mt-0.5 font-bold tracking-wide">Attack</span>
           </button>
         </div>
