@@ -1,0 +1,6 @@
+{
+  "name": "Nepalese Fantasy",
+  "description": "A 2.5D isometric fantasy action strategy RPG featuring a young Nepalese lion-armored warrior across ruined factories, barren wastelands, and desert battlefields.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

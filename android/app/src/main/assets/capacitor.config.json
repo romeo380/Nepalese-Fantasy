@@ -1,0 +1,12 @@
+{
+	"appId": "com.nepalesefantasy.rpg",
+	"appName": "Nepalese Fantasy",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": false,
+		"backgroundColor": "#0d0f14"
+	}
+}

@@ -1,0 +1,80 @@
+{
+  "frameSize": { "width": 256, "height": 256 },
+  "directions": ["FRONT", "RIGHT", "BACK", "LEFT"],
+  "animations": {
+    "IDLE": {
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "source": "derived_walk_idle",
+      "lockMovement": false
+    },
+    "WALK": {
+      "frames": 8,
+      "fps": 11,
+      "loop": true,
+      "source": "Armored_Boy_Warrior_Animation_Sprite_Sheet_bedc3115.png",
+      "lockMovement": false
+    },
+    "RUN": {
+      "frames": 8,
+      "fps": 14,
+      "loop": true,
+      "source": "Armored_Boy_Warrior_Animation_Sprite_Sheet_bedc3115.png",
+      "lockMovement": false
+    },
+    "ATTACK": {
+      "frames": 8,
+      "fps": 18,
+      "loop": false,
+      "hitFrame": 3,
+      "source": "Heroic_Warrior_Animation_Atlas_8d472006.png",
+      "lockMovement": true
+    },
+    "HEAVY_ATTACK": {
+      "frames": 8,
+      "fps": 13,
+      "loop": false,
+      "hitFrame": 4,
+      "source": "Heroic_Warrior_Animation_Atlas_8d472006.png",
+      "lockMovement": true
+    },
+    "JUMP": {
+      "frames": 8,
+      "fps": 13,
+      "loop": false,
+      "source": "Heroic_Warrior_Animation_Atlas_8d472006.png",
+      "lockMovement": false
+    },
+    "JUMP_ATTACK": {
+      "frames": 8,
+      "fps": 16,
+      "loop": false,
+      "hitFrame": 4,
+      "source": "composite_jump_attack",
+      "lockMovement": false
+    },
+    "SPECIAL_ATTACK": {
+      "frames": 8,
+      "fps": 11,
+      "loop": false,
+      "hitFrame": 4,
+      "source": "Heroic_Warrior_Animation_Atlas_8d472006.png",
+      "lockMovement": true
+    },
+    "HIT": {
+      "frames": 4,
+      "fps": 14,
+      "loop": false,
+      "source": "derived_hit",
+      "lockMovement": false
+    },
+    "DEATH": {
+      "frames": 6,
+      "fps": 9,
+      "loop": false,
+      "source": "derived_death",
+      "lockMovement": true
+    }
+  }
+}
