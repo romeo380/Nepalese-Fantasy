@@ -13,7 +13,7 @@ export class NavigationGrid {
   readonly blocked: Uint8Array;
   private colliders: AABBCollider[] = [];
 
-  constructor(halfSize = 36, cellSize = 1.5, colliders: AABBCollider[] = []) {
+  constructor(halfSize = 50, cellSize = 1.5, colliders: AABBCollider[] = []) {
     this.halfSize = halfSize;
     this.cellSize = cellSize;
     this.cols = Math.ceil((halfSize * 2) / cellSize);
@@ -117,7 +117,7 @@ export class NavigationGrid {
     return { gx, gz };
   }
 
-  findPath(startX: number, startZ: number, goalX: number, goalZ: number, maxIter = 450): Vec2[] {
+  findPath(startX: number, startZ: number, goalX: number, goalZ: number, maxIter = 1400): Vec2[] {
     const startRaw = { gx: this.worldToGridX(startX), gz: this.worldToGridZ(startZ) };
     const goalRaw = { gx: this.worldToGridX(goalX), gz: this.worldToGridZ(goalZ) };
     const start = this.findNearestWalkable(startRaw.gx, startRaw.gz);

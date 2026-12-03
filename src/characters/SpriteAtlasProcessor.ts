@@ -238,6 +238,7 @@ function drawAlignedFrame(
   bounds: Rect,
   scale: number,
   footOffsetY = 0,
+  flipX = false,
 ): void {
   const cellOriginX = col * FRAME_SIZE;
   const cellOriginY = row * FRAME_SIZE;
@@ -251,6 +252,12 @@ function drawAlignedFrame(
   targetCtx.beginPath();
   targetCtx.rect(cellOriginX, cellOriginY, FRAME_SIZE, FRAME_SIZE);
   targetCtx.clip();
+  if (flipX) {
+    const centerX = cellOriginX + FRAME_SIZE * 0.5;
+    targetCtx.translate(centerX, 0);
+    targetCtx.scale(-1, 1);
+    targetCtx.translate(-centerX, 0);
+  }
   targetCtx.drawImage(
     cellCanvas,
     bounds.x,
@@ -290,6 +297,7 @@ export async function buildWarriorAtlasSet(maxAnisotropy = 4): Promise<WarriorAt
     [294, 414],
     [416, 530],
   ];
+  // Note: On Sheet 1's RUN section, row 1 (RIGHT) was illustrated facing left; mirror row 1 horizontally.
   const runRowsY = [
     [575, 690],
     [695, 803],
@@ -300,12 +308,13 @@ export async function buildWarriorAtlasSet(maxAnisotropy = 4): Promise<WarriorAt
   // Extract WALK & RUN and compute unified target character scale (~182px height in 256x256)
   const TARGET_CHAR_H = 182;
 
-  const buildSheet1State = (rowsY: number[][]) => {
+  const buildSheet1State = (rowsY: number[][], mirrorRightRow = false) => {
     const [atlasCanvas, atlasCtx] = createCanvas(COLS * FRAME_SIZE, ROWS * FRAME_SIZE);
     const firstCells: Array<{ canvas: HTMLCanvasElement; bounds: Rect; scale: number }> = [];
 
     for (let r = 0; r < ROWS; r++) {
       const [y0, y1] = rowsY[r];
+      const flipRow = mirrorRightRow && r === 1;
       for (let c = 0; c < COLS; c++) {
         const [x0, x1] = s1ColBounds[c];
         const { canvas, bounds } = extractCellToCanvas(
@@ -315,15 +324,15 @@ export async function buildWarriorAtlasSet(maxAnisotropy = 4): Promise<WarriorAt
         );
         if (!bounds) continue;
         const scale = Math.min((FRAME_SIZE - 28) / bounds.w, TARGET_CHAR_H / bounds.h);
-        drawAlignedFrame(atlasCtx, c, r, canvas, bounds, scale, 0);
+        drawAlignedFrame(atlasCtx, c, r, canvas, bounds, scale, 0, flipRow);
         if (c === 0) firstCells[r] = { canvas, bounds, scale };
       }
     }
     return { atlasCanvas, firstCells };
   };
 
-  const walkBuilt = buildSheet1State(walkRowsY);
-  const runBuilt = buildSheet1State(runRowsY);
+  const walkBuilt = buildSheet1State(walkRowsY, false);
+  const runBuilt = buildSheet1State(runRowsY, true);
   atlases.set(AnimState.WALK, makeAtlasTexture(walkBuilt.atlasCanvas, maxAnisotropy));
   atlases.set(AnimState.RUN, makeAtlasTexture(runBuilt.atlasCanvas, maxAnisotropy));
 

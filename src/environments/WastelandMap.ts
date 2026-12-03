@@ -22,13 +22,13 @@ import {
 export function buildWastelandMap(maxAnisotropy: number): BuiltEnvironment {
   const mats = new MaterialLibrary(maxAnisotropy);
   const group = new THREE.Group();
-  const halfSize = 34;
+  const halfSize = 54;
   const colliders: AABBCollider[] = [];
   const destructibles: DestructibleObject[] = [];
   const chests: ChestObject[] = [];
   const portals: PortalObject[] = [];
 
-  const ground = new THREE.Mesh(mats.trackGeo(new THREE.PlaneGeometry(190, 190)), mats.sandWastelandMat);
+  const ground = new THREE.Mesh(mats.trackGeo(new THREE.PlaneGeometry(260, 260)), mats.sandWastelandMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   group.add(ground);
@@ -50,59 +50,63 @@ export function buildWastelandMap(maxAnisotropy: number): BuiltEnvironment {
 
   // Rocky canyon formations
   const rocks: Array<[number, number, number, number]> = [
-    [-14, -8, 2.0, 0.3],
-    [13, -12, 2.3, 1.1],
-    [-16, 12, 1.9, -0.4],
-    [16, 10, 2.2, 0.7],
-    [0, -2, 1.5, 0.2],
-    [-26, 0, 2.6, 0.5],
-    [27, -2, 2.7, -0.5],
-    [0, -30, 3.0, 0],
-    [0, 30, 2.8, 0.4],
+    [-21, -12, 2.2, 0.3],
+    [20, -18, 2.5, 1.1],
+    [-23, 18, 2.1, -0.4],
+    [24, 15, 2.4, 0.7],
+    [0, -3, 1.7, 0.2],
+    [-40, 0, 2.9, 0.5],
+    [41, -3, 3.0, -0.5],
+    [0, -45, 3.2, 0],
+    [0, 45, 3.0, 0.4],
+    [-38, -32, 2.6, 0.9],
+    [38, 30, 2.5, -0.8],
   ];
   rocks.forEach(([x, z, s, r], i) => {
     addBox(`waste_rock_${i}`, createRockClusterGroup(mats, s), x, z, 1.6 * s, 1.4 * s, r);
   });
 
   // Ruined outposts & broken walls
-  addBox('waste_ruin_1', createPerimeterWallSegment(mats, 9, false), -9, -16, 4.6, 0.6, 0.2);
-  addBox('waste_ruin_2', createPerimeterWallSegment(mats, 8, true), 11, 16, 4.2, 0.6, -0.25);
-  addBox('waste_arch', createStoneArchwayGroup(mats), 0, -17, 2.3, 0.85, 0);
+  addBox('waste_ruin_1', createPerimeterWallSegment(mats, 11, false), -14, -24, 5.6, 0.6, 0.2);
+  addBox('waste_ruin_2', createPerimeterWallSegment(mats, 10, true), 16, 24, 5.2, 0.6, -0.25);
+  addBox('waste_arch', createStoneArchwayGroup(mats), 0, -27, 2.3, 0.85, 0);
 
   // Dead twisted trees
   const trees: Array<[number, number, number]> = [
-    [-6, 7, 1.15],
-    [8, -6, 1.0],
-    [-19, -15, 1.2],
-    [19, 17, 1.1],
-    [-8, 20, 0.95],
-    [14, -21, 1.05],
+    [-9, 10, 1.15],
+    [12, -9, 1.0],
+    [-29, -22, 1.2],
+    [29, 25, 1.1],
+    [-12, 31, 0.95],
+    [21, -32, 1.05],
+    [-32, 7, 1.15],
+    [34, -10, 1.0],
   ];
   trees.forEach(([x, z, s], i) => {
     addBox(`waste_tree_${i}`, createDeadTreeGroup(mats, s), x, z, 0.55, 0.55, i * 0.9);
   });
 
   // Storage camp outpost
-  const storagePos = { x: -4, z: 19 };
+  const storagePos = { x: -6, z: 28 };
   const depot = createStorageDepotGroup(mats);
   depot.position.set(storagePos.x, 0, storagePos.z);
   group.add(depot);
 
   // Portal back to Factory & Portal forward to Desert Battlefield
   const portalBack = createPortalGateGroup(mats, 0xf59e0b);
-  portalBack.position.set(4, 0, 24);
+  portalBack.position.set(6, 0, 38);
   group.add(portalBack);
   portals.push({
     id: 'portal_to_factory',
     mesh: portalBack,
     targetEnv: 'factory',
     label: 'Abandoned Factory',
-    x: 4,
-    z: 24,
+    x: 6,
+    z: 38,
   });
 
   const portalDesert = createPortalGateGroup(mats, 0xef4444);
-  portalDesert.position.set(0, 0, -24);
+  portalDesert.position.set(0, 0, -39);
   group.add(portalDesert);
   portals.push({
     id: 'portal_to_desert',
@@ -110,7 +114,7 @@ export function buildWastelandMap(maxAnisotropy: number): BuiltEnvironment {
     targetEnv: 'desert',
     label: 'Desert Battlefield (Boss)',
     x: 0,
-    z: -24,
+    z: -39,
   });
 
   // Hidden resource nodes & salvageable ruins
@@ -121,13 +125,16 @@ export function buildWastelandMap(maxAnisotropy: number): BuiltEnvironment {
     res: 'wood' | 'stone' | 'gold' | 'crystals';
     amount: number;
   }> = [
-    { x: -11, z: -2, kind: 'resource_node', res: 'crystals', amount: 3 },
-    { x: 11, z: -4, kind: 'resource_node', res: 'gold', amount: 35 },
-    { x: -20, z: 4, kind: 'resource_node', res: 'stone', amount: 7 },
-    { x: 20, z: 4, kind: 'resource_node', res: 'wood', amount: 7 },
-    { x: -7, z: -13, kind: 'crate', res: 'wood', amount: 5 },
-    { x: 9, z: 12, kind: 'barrel', res: 'gold', amount: 26 },
-    { x: 4, z: -10, kind: 'resource_node', res: 'crystals', amount: 3 },
+    { x: -15, z: -3, kind: 'resource_node', res: 'crystals', amount: 3 },
+    { x: 16, z: -6, kind: 'resource_node', res: 'gold', amount: 35 },
+    { x: -30, z: 6, kind: 'resource_node', res: 'stone', amount: 7 },
+    { x: 30, z: 6, kind: 'resource_node', res: 'wood', amount: 7 },
+    { x: -10, z: -19, kind: 'crate', res: 'wood', amount: 5 },
+    { x: 14, z: 18, kind: 'barrel', res: 'gold', amount: 26 },
+    { x: 6, z: -15, kind: 'resource_node', res: 'crystals', amount: 3 },
+    { x: -28, z: -34, kind: 'resource_node', res: 'gold', amount: 40 },
+    { x: 31, z: -28, kind: 'resource_node', res: 'stone', amount: 8 },
+    { x: -26, z: 33, kind: 'crate', res: 'wood', amount: 6 },
   ];
   resSpecs.forEach((s, i) => {
     const mesh =
@@ -156,8 +163,9 @@ export function buildWastelandMap(maxAnisotropy: number): BuiltEnvironment {
 
   // Chests
   [
-    { x: -22, z: -20, gold: 75, crystals: 3 },
-    { x: 22, z: -18, gold: 80, crystals: 3 },
+    { x: -34, z: -29, gold: 75, crystals: 3 },
+    { x: 34, z: -26, gold: 80, crystals: 3 },
+    { x: 31, z: 30, gold: 85, crystals: 3 },
   ].forEach((c, i) => {
     const built = createTreasureChestGroup(mats);
     built.group.position.set(c.x, 0, c.z);
@@ -175,13 +183,13 @@ export function buildWastelandMap(maxAnisotropy: number): BuiltEnvironment {
   });
 
   // Distant wasteland mesas
-  for (let i = 0; i < 8; i++) {
-    const ang = (i / 8) * Math.PI * 2;
+  for (let i = 0; i < 10; i++) {
+    const ang = (i / 10) * Math.PI * 2;
     const mesa = new THREE.Mesh(
-      mats.trackGeo(new THREE.CylinderGeometry(5, 9, 4.5, 7)),
+      mats.trackGeo(new THREE.CylinderGeometry(6, 10.5, 5.2, 7)),
       mats.cliffRockMat,
     );
-    mesa.position.set(Math.cos(ang) * 42, 2.2, Math.sin(ang) * 42);
+    mesa.position.set(Math.cos(ang) * 65, 2.5, Math.sin(ang) * 65);
     addShadow(mesa, false, true);
     group.add(mesa);
   }
@@ -191,20 +199,22 @@ export function buildWastelandMap(maxAnisotropy: number): BuiltEnvironment {
     label: 'Barren Wasteland',
     group,
     halfSize,
-    playerSpawn: { x: 0, z: 18 },
+    playerSpawn: { x: 0, z: 28 },
     storagePos,
     colliders,
     destructibles,
     chests,
     portals,
     enemySpawns: [
-      { x: -8, z: 5, archetype: 'RAIDER' },
-      { x: 8, z: 4, archetype: 'MARKSMAN' },
-      { x: -6, z: -9, archetype: 'SENTINEL' },
-      { x: 10, z: -7, archetype: 'RAIDER' },
-      { x: 0, z: -13, archetype: 'MARKSMAN' },
-      { x: -18, z: -12, archetype: 'SENTINEL' },
-      { x: 18, z: -11, archetype: 'RAIDER' },
+      { x: -11, z: 8, archetype: 'RAIDER' },
+      { x: 12, z: 7, archetype: 'MARKSMAN' },
+      { x: -9, z: -14, archetype: 'SENTINEL' },
+      { x: 15, z: -11, archetype: 'RAIDER' },
+      { x: 0, z: -20, archetype: 'MARKSMAN' },
+      { x: -27, z: -18, archetype: 'SENTINEL' },
+      { x: 27, z: -16, archetype: 'RAIDER' },
+      { x: -25, z: 24, archetype: 'MARKSMAN' },
+      { x: 24, z: 22, archetype: 'SENTINEL' },
     ],
     skyColor: 0x8e796a,
     fogColor: 0x8e796a,

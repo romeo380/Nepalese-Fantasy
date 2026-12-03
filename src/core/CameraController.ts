@@ -18,7 +18,7 @@ export class CameraController {
   private readonly _lookAt = new THREE.Vector3();
 
   constructor(aspect: number) {
-    this.camera = new THREE.PerspectiveCamera(38, aspect, 0.5, 220);
+    this.camera = new THREE.PerspectiveCamera(38, aspect, 0.5, 280);
     this.snapTo(0, 7);
   }
 
@@ -28,7 +28,7 @@ export class CameraController {
   }
 
   zoom(delta: number): void {
-    this.targetDistance = THREE.MathUtils.clamp(this.targetDistance + delta, 11, 32);
+    this.targetDistance = THREE.MathUtils.clamp(this.targetDistance + delta, 11, 38);
   }
 
   rotateYaw(deltaRad: number): void {
@@ -78,7 +78,7 @@ export class CameraController {
 
   update(dt: number, playerX: number, playerZ: number, mapHalfSize: number): void {
     const followLambda = 1 - Math.exp(-8.5 * dt);
-    const clampLim = Math.max(8, mapHalfSize - 5);
+    const clampLim = Math.max(8, mapHalfSize - 6);
 
     const clampedTargetX = THREE.MathUtils.clamp(playerX, -clampLim, clampLim);
     const clampedTargetZ = THREE.MathUtils.clamp(playerZ, -clampLim, clampLim);

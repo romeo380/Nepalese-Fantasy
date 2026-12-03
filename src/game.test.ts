@@ -74,6 +74,14 @@ test('NavigationGrid routes A* paths around obstacles and clamps boundaries', ()
   const clamped = nav.clampToBounds(100, -100, 1.5);
   assert.equal(clamped.x, 18.5);
   assert.equal(clamped.z, -18.5);
+
+  const largeNav = new NavigationGrid(56, 1.5, [
+    { id: 'fort', minX: -12, maxX: 12, minZ: -4, maxZ: 4 },
+  ]);
+  const longPath = largeNav.findPath(-40, 35, 38, -36);
+  assert.ok(longPath.length > 10, 'Should route cleanly across expanded 112x112 map');
+  const lastWp = longPath[longPath.length - 1];
+  assert.ok(Math.hypot(lastWp.x - 38, lastWp.z - -36) < 2.0, 'Long path should reach target');
 });
 
 test('QuestManager advances and claims environment-filtered quests', () => {

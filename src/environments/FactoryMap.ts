@@ -27,14 +27,14 @@ import {
 export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
   const mats = new MaterialLibrary(maxAnisotropy);
   const group = new THREE.Group();
-  const halfSize = 32;
+  const halfSize = 50;
   const colliders: AABBCollider[] = [];
   const destructibles: DestructibleObject[] = [];
   const chests: ChestObject[] = [];
   const portals: PortalObject[] = [];
 
   // Extended desert terrain beyond playable bounds for seamless horizon fog fade
-  const groundGeo = mats.trackGeo(new THREE.PlaneGeometry(180, 180, 1, 1));
+  const groundGeo = mats.trackGeo(new THREE.PlaneGeometry(250, 250, 1, 1));
   const ground = new THREE.Mesh(groundGeo, mats.sandFactoryMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
@@ -67,14 +67,14 @@ export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
   yardTex.colorSpace = THREE.SRGBColorSpace;
   yardTex.wrapS = THREE.RepeatWrapping;
   yardTex.wrapT = THREE.RepeatWrapping;
-  yardTex.repeat.set(3, 2);
+  yardTex.repeat.set(4, 3);
   mats.textures.push(yardTex);
 
   const yardMat = mats.trackMat(
     new THREE.MeshStandardMaterial({ map: yardTex, roughness: 0.92, metalness: 0.05 }),
   );
-  const yardSlab = new THREE.Mesh(mats.trackGeo(new THREE.BoxGeometry(18, 0.06, 12)), yardMat);
-  yardSlab.position.set(10, 0.03, -8);
+  const yardSlab = new THREE.Mesh(mats.trackGeo(new THREE.BoxGeometry(24, 0.06, 16)), yardMat);
+  yardSlab.position.set(14, 0.03, -12);
   yardSlab.receiveShadow = true;
   group.add(yardSlab);
 
@@ -101,42 +101,47 @@ export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
 
   // 1. Main Ruined Brick Factory + Twin Smokestacks + Spherical Tank (Upper Right)
   const factory = createFactoryBuildingGroup(mats);
-  addBoxProp('factory_hall', factory, 13, -17, 7.5, 4.2, -0.12);
+  addBoxProp('factory_hall', factory, 18, -25, 7.5, 4.2, -0.12);
 
   // 2. Rusted Pickup Truck parked near Factory gate
   const truck = createRustedTruckGroup(mats);
-  addBoxProp('rusted_truck', truck, 16, -6, 2.0, 1.1, 0.35);
+  addBoxProp('rusted_truck', truck, 22, -9, 2.0, 1.1, 0.35);
 
   // 3. Oasis Waterfall Pool + Bridge (Upper Left)
   const oasis = createOasisPoolGroup(mats);
-  addBoxProp('oasis_pool', oasis, -21, -20, 5.6, 5.4, 0.15);
+  addBoxProp('oasis_pool', oasis, -32, -30, 5.6, 5.4, 0.15);
 
   // 4. Stone Archway leading toward Wasteland Portal
   const archway = createStoneArchwayGroup(mats);
-  addBoxProp('stone_arch', archway, -9, -18, 2.4, 0.9, 0.2);
+  addBoxProp('stone_arch', archway, -11, -27, 2.4, 0.9, 0.2);
 
   // 5. Wooden Watchtower with Red Banner (Mid Left)
   const watchtower = createWatchtowerGroup(mats);
-  addBoxProp('watchtower', watchtower, -20, -2, 1.8, 1.8, 0.25);
+  addBoxProp('watchtower', watchtower, -31, -4, 1.8, 1.8, 0.25);
 
-  // 6. Massive Rusted Boiler Tank + Broken Perimeter Wall (Bottom Left)
+  // 6. Massive Rusted Boiler Tank + Broken Perimeter Walls
   const boiler = createBoilerTankGroup(mats);
-  addBoxProp('boiler_tank', boiler, -19, 17, 3.0, 1.6, 0.1);
+  addBoxProp('boiler_tank', boiler, -30, 26, 3.0, 1.6, 0.1);
 
-  const wallSW = createPerimeterWallSegment(mats, 12, true);
-  addBoxProp('wall_sw', wallSW, -12, 24, 6.2, 0.7, 0);
+  const wallSW = createPerimeterWallSegment(mats, 14, true);
+  addBoxProp('wall_sw', wallSW, -18, 38, 7.2, 0.7, 0);
 
-  const wallSE = createPerimeterWallSegment(mats, 11, true);
-  addBoxProp('wall_se', wallSE, 14, 23, 5.6, 0.7, -0.05);
+  const wallSE = createPerimeterWallSegment(mats, 13, true);
+  addBoxProp('wall_se', wallSE, 20, 36, 6.6, 0.7, -0.05);
 
-  // 7. Outer natural sandstone cliff clusters framing perimeter (no floating void edges)
+  const wallEast = createPerimeterWallSegment(mats, 11, false);
+  addBoxProp('wall_east', wallEast, 38, 8, 0.7, 5.6, Math.PI * 0.5);
+
+  // 7. Outer natural sandstone cliff clusters framing expanded perimeter
   const rockPlacements: Array<[number, number, number, number]> = [
-    [-29, 22, 2.2, 0.4],
-    [27, 22, 2.4, -0.5],
-    [28, -22, 2.6, 0.9],
-    [-28, -27, 2.8, 1.1],
-    [29, 2, 1.9, 0.2],
-    [-29, 8, 1.8, -0.6],
+    [-43, 33, 2.5, 0.4],
+    [41, 34, 2.6, -0.5],
+    [42, -33, 2.8, 0.9],
+    [-43, -39, 3.0, 1.1],
+    [44, -4, 2.2, 0.2],
+    [-44, 14, 2.1, -0.6],
+    [10, 44, 2.3, 0.1],
+    [-12, -43, 2.4, -0.3],
   ];
   rockPlacements.forEach(([rx, rz, sc, rot], idx) => {
     const rock = createRockClusterGroup(mats, sc);
@@ -145,11 +150,13 @@ export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
 
   // Dead desert trees
   const treeCoords: Array<[number, number, number]> = [
-    [-11, -7, 1.1],
-    [2, -16, 0.95],
-    [21, 9, 1.15],
-    [-10, 15, 1.05],
-    [6, 17, 0.9],
+    [-14, -9, 1.1],
+    [3, -21, 0.95],
+    [30, 14, 1.15],
+    [-15, 22, 1.05],
+    [9, 25, 0.9],
+    [-34, 12, 1.1],
+    [33, -22, 1.0],
   ];
   treeCoords.forEach(([tx, tz, sc], idx) => {
     const tree = createDeadTreeGroup(mats, sc);
@@ -164,15 +171,15 @@ export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
 
   // 9. Portal Gate to Barren Wasteland
   const portalWasteland = createPortalGateGroup(mats, 0x38bdf8);
-  portalWasteland.position.set(-4, 0, -23);
+  portalWasteland.position.set(-6, 0, -36);
   group.add(portalWasteland);
   portals.push({
     id: 'portal_to_wasteland',
     mesh: portalWasteland,
     targetEnv: 'wasteland',
     label: 'Barren Wasteland',
-    x: -4,
-    z: -23,
+    x: -6,
+    z: -36,
   });
 
   // 10. Destructible Crates, Barrels & Resource Nodes
@@ -187,16 +194,18 @@ export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
   }> = [
     { x: 4, z: 3, kind: 'crate', res: 'wood', amount: 4 },
     { x: 5.5, z: 2.2, kind: 'crate', res: 'gold', amount: 18 },
-    { x: -13, z: -2, kind: 'barrel', res: 'stone', amount: 4, color: 0xb03a2e, burning: true },
-    { x: -14.5, z: 2, kind: 'barrel', res: 'gold', amount: 22, color: 0x2e6d9e },
-    { x: 9, z: -10, kind: 'crate', res: 'wood', amount: 5 },
-    { x: 11, z: -9, kind: 'barrel', res: 'stone', amount: 5, color: 0x8b4a2b },
-    { x: 11, z: 12, kind: 'barrel', res: 'gold', amount: 25, color: 0xb03a2e },
-    { x: 12.6, z: 12.5, kind: 'crate', res: 'wood', amount: 4 },
-    { x: -3, z: -12, kind: 'resource_node', res: 'stone', amount: 6 },
-    { x: 20, z: -1, kind: 'resource_node', res: 'wood', amount: 6 },
-    { x: -17, z: -12, kind: 'resource_node', res: 'crystals', amount: 2 },
-    { x: 20, z: 16, kind: 'resource_node', res: 'gold', amount: 30 },
+    { x: -16, z: -3, kind: 'barrel', res: 'stone', amount: 4, color: 0xb03a2e, burning: true },
+    { x: -18.5, z: 2, kind: 'barrel', res: 'gold', amount: 22, color: 0x2e6d9e },
+    { x: 12, z: -13, kind: 'crate', res: 'wood', amount: 5 },
+    { x: 14, z: -12, kind: 'barrel', res: 'stone', amount: 5, color: 0x8b4a2b },
+    { x: 15, z: 16, kind: 'barrel', res: 'gold', amount: 25, color: 0xb03a2e },
+    { x: 16.8, z: 16.6, kind: 'crate', res: 'wood', amount: 4 },
+    { x: -4, z: -16, kind: 'resource_node', res: 'stone', amount: 6 },
+    { x: 28, z: -2, kind: 'resource_node', res: 'wood', amount: 7 },
+    { x: -24, z: -18, kind: 'resource_node', res: 'crystals', amount: 3 },
+    { x: 29, z: 24, kind: 'resource_node', res: 'gold', amount: 35 },
+    { x: -24, z: 31, kind: 'resource_node', res: 'stone', amount: 7 },
+    { x: 32, z: -29, kind: 'resource_node', res: 'crystals', amount: 3 },
   ];
 
   crateSpecs.forEach((spec, idx) => {
@@ -225,8 +234,9 @@ export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
 
   // 11. Treasure Chests
   const chestCoords = [
-    { x: 22, z: -13, gold: 55, crystals: 2 },
-    { x: -21, z: 11, gold: 45, crystals: 1 },
+    { x: 31, z: -19, gold: 55, crystals: 2 },
+    { x: -32, z: 16, gold: 45, crystals: 1 },
+    { x: 29, z: 30, gold: 65, crystals: 2 },
   ];
   chestCoords.forEach((c, idx) => {
     const built = createTreasureChestGroup(mats);
@@ -246,13 +256,13 @@ export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
   });
 
   // Extra decorative static sand mounds on perimeter
-  for (let i = 0; i < 6; i++) {
-    const ang = (i / 6) * Math.PI * 2;
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * Math.PI * 2;
     const mound = new THREE.Mesh(
-      mats.trackGeo(new THREE.ConeGeometry(8, 2.2, 7)),
+      mats.trackGeo(new THREE.ConeGeometry(10, 2.8, 7)),
       mats.sandFactoryMat,
     );
-    mound.position.set(Math.cos(ang) * 37, 0.9, Math.sin(ang) * 37);
+    mound.position.set(Math.cos(ang) * 58, 1.1, Math.sin(ang) * 58);
     addShadow(mound, false, true);
     group.add(mound);
   }
@@ -269,12 +279,15 @@ export function buildFactoryMap(maxAnisotropy: number): BuiltEnvironment {
     chests,
     portals,
     enemySpawns: [
-      { x: 9, z: -1, archetype: 'RAIDER' },
-      { x: -10, z: -6, archetype: 'RAIDER' },
-      { x: 15, z: 6, archetype: 'MARKSMAN' },
-      { x: 2, z: -14, archetype: 'SENTINEL' },
-      { x: -15, z: 9, archetype: 'RAIDER' },
-      { x: 18, z: -11, archetype: 'MARKSMAN' },
+      { x: 10, z: -1, archetype: 'RAIDER' },
+      { x: -12, z: -8, archetype: 'RAIDER' },
+      { x: 21, z: 8, archetype: 'MARKSMAN' },
+      { x: 3, z: -20, archetype: 'SENTINEL' },
+      { x: -20, z: 13, archetype: 'RAIDER' },
+      { x: 26, z: -15, archetype: 'MARKSMAN' },
+      { x: -26, z: -16, archetype: 'SENTINEL' },
+      { x: 24, z: 26, archetype: 'RAIDER' },
+      { x: -16, z: 30, archetype: 'MARKSMAN' },
     ],
     skyColor: 0xdab07a,
     fogColor: 0xdab07a,

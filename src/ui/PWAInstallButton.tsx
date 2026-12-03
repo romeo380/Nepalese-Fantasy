@@ -78,22 +78,24 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
               </div>
             ) : (
               <div className="space-y-3 text-xs text-[#dfd4be] leading-relaxed">
-                <div className="rpg-panel-subtle rounded p-3 space-y-1">
-                  <p className="font-semibold text-[#fbbf24]">Instant Android Install (WebAPK — No PC Needed)</p>
-                  <p>1. Open the app URL directly in <strong>Chrome for Android</strong>.</p>
-                  <p>2. Tap <strong>Install Mobile App</strong> (or Chrome menu <strong>⋮ → Install app</strong>).</p>
-                  <p>3. Launches fullscreen from your Android app drawer with offline caching.</p>
+                <div className="rpg-panel-subtle rounded p-3 space-y-2">
+                  <p className="font-semibold text-[#60a5fa]">Download Compiled Android .APK</p>
+                  <p>Download and open the APK on your Android device (allow &ldquo;Install unknown apps&rdquo; if prompted):</p>
+                  <a
+                    href="/downloads/NepaleseFantasy.apk"
+                    download="NepaleseFantasy.apk"
+                    className="w-full py-2 px-3 rounded bg-[#1d4ed8] hover:bg-[#2563eb] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download NepaleseFantasy.apk
+                  </a>
                 </div>
 
                 <div className="rpg-panel-subtle rounded p-3 space-y-1">
-                  <p className="font-semibold text-[#60a5fa]">Build Standalone .APK (Capacitor Project Included)</p>
-                  <p>This project includes a configured Capacitor Android project (<code className="text-[#fde68a]">android/</code>).</p>
-                  <p className="font-mono-num text-[11px] bg-black/40 rounded px-2 py-1.5 text-[#f3ead8] select-text">
-                    npm run android:apk
-                  </p>
-                  <p className="text-[11px] text-[#a79c88]">
-                    Run in Android Studio or a machine with JDK 21 &amp; Android SDK (or the included GitHub Actions workflow) to output <code className="text-[#fde68a]">app-debug.apk</code>.
-                  </p>
+                  <p className="font-semibold text-[#fbbf24]">Instant Android Install (WebAPK — No Sideload)</p>
+                  <p>1. Open the app URL directly in <strong>Chrome for Android</strong>.</p>
+                  <p>2. Tap <strong>Install Mobile App</strong> (or Chrome menu <strong>⋮ → Install app</strong>).</p>
+                  <p>3. Launches fullscreen from your Android app drawer with offline caching.</p>
                 </div>
               </div>
             )}

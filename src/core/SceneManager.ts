@@ -75,7 +75,7 @@ export class SceneManager {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xdab07a);
-    this.scene.fog = new THREE.FogExp2(0xdab07a, 0.011);
+    this.scene.fog = new THREE.FogExp2(0xdab07a, 0.0075);
 
     // Studio Environment Reflection Map on every device
     const pmrem = new THREE.PMREMGenerator(this.renderer);
